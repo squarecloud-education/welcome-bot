@@ -3,10 +3,10 @@ from discord.ext import commands
 from dotenv import load_dotenv
 from PIL import Image, ImageDraw, ImageFont
 
-load_dotenv(override=True)
+load_dotenv()
 
 TOKEN = os.getenv("TOKEN")
-RECEPCAO_ID = os.getenv("RECEPCAO_ID")
+RECEPCAO_ID = int(os.getenv("RECEPCAO_ID"))
 
 intents = discord.Intents.all()
 
@@ -54,14 +54,16 @@ def build_welcome_image(avatar:Image, username:str, member_count:int) -> io.Byte
     circle_avatar = make_circle(avatar, AVATAR_SIZE)
     bg.paste(circle_avatar, (AVATAR_X, AVATAR_Y), circle_avatar)
 
+    # Liberation Sans vem no repo (mesmas medidas da Arial): o arial.ttf não existe no Linux da Square Cloud
     try:
-        font_big = ImageFont.truetype("arial.ttf", 42)
-        font_medium = ImageFont.truetype("arial.ttf", 28)
-        font_small = ImageFont.truetype("arial.ttf", 22)
+        font_big = ImageFont.truetype("fonts/LiberationSans-Regular.ttf", 42)
+        font_medium = ImageFont.truetype("fonts/LiberationSans-Regular.ttf", 28)
+        font_small = ImageFont.truetype("fonts/LiberationSans-Regular.ttf", 22)
     except IOError:
-        font_big = ImageFont.load_default()
-        font_medium = font_big
-        font_small = font_big
+        # ponytail: a fonte padrão do Pillow (>=10.1) não tem acentos, só serve se a pasta fonts/ sumir
+        font_big = ImageFont.load_default(42)
+        font_medium = ImageFont.load_default(28)
+        font_small = ImageFont.load_default(22)
     
     text_x = AVATAR_X + AVATAR_SIZE + 40
 
